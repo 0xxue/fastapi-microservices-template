@@ -1,0 +1,735 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Platform E 市场详情 - Mock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --blue: #5b6cff;
+      --blue-weak: #e8ebff;
+      --orange: #ff8a3d;
+      --orange-weak: #fff0e6;
+      --success: #10b981;
+      --danger: #ef4444;
+      --shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Manrope", system-ui, -apple-system, Segoe UI, sans-serif;
+      background: radial-gradient(circle at 10% -10%, #fff7ef 0%, transparent 40%),
+                  radial-gradient(circle at 110% 10%, #e8ebff 0%, transparent 45%),
+                  var(--bg);
+      color: var(--text);
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 32px auto 56px;
+      padding: 0 24px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 24px;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid #eef2f7;
+    }
+
+    .header-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: #ffefe6;
+      display: grid;
+      place-items: center;
+      border: 1px solid #ffe0cf;
+      flex-shrink: 0;
+    }
+
+    .logo svg { width: 24px; height: 24px; }
+
+    .title {
+      font-family: "Space Grotesk", "Manrope", sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .header-actions { margin-left: auto; display: flex; gap: 10px; }
+
+    .icon-btn {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      display: grid; place-items: center;
+      cursor: pointer;
+    }
+
+    .chart-card { padding: 18px 20px 16px; }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .chance {
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pill.down { background: #ffe3e3; color: var(--danger); }
+    .pill.up { background: #e6fff2; color: var(--success); }
+
+    .stat { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+
+    .chart-wrap { height: 280px; }
+
+    .range-tabs {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+
+    .range-tabs button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+
+    .range-tabs button.active {
+      color: var(--blue);
+      background: var(--blue-weak);
+    }
+
+    .promo {
+      margin-top: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(90deg, #fff 0%, #fff6ef 60%, #ffe9d8 100%);
+    }
+
+    .promo span { font-size: 14px; font-weight: 700; }
+    .promo button {
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .outcomes { margin-top: 18px; padding: 16px 18px; }
+
+    .outcome-row {
+      display: grid;
+      grid-template-columns: 1fr 100px 160px;
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+      align-items: center;
+    }
+
+    .outcome-row:first-of-type { border-top: none; }
+
+    .outcome-title { font-weight: 700; }
+    .outcome-sub { font-size: 12px; color: var(--muted); }
+
+    .badge { font-size: 12px; font-weight: 700; color: var(--muted); }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .mini-btn {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .mini-btn.yes { background: var(--blue-weak); color: var(--blue); }
+    .mini-btn.no { background: #ffe8f0; color: #ff5c96; }
+
+    .trade-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .select {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .select span { flex: 1; }
+
+    .toggle {
+      display: flex;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .toggle button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding-bottom: 6px;
+      border-bottom: 2px solid transparent;
+    }
+
+    .toggle button.active {
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .price-toggle {
+      background: #f1f5ff;
+      border-radius: 14px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .price-toggle button {
+      border: none;
+      background: #fff;
+      border-radius: 12px;
+      padding: 8px 0;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .price-toggle button.active {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .amount {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .amount-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .amount input {
+      border: none;
+      font-size: 20px;
+      font-weight: 800;
+      font-family: "Space Grotesk", "Manrope", sans-serif;
+      outline: none;
+      width: 100%;
+    }
+
+    .quick {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quick button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cta {
+      padding: 12px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #ff8a3d, #ff6f2a);
+      border: none;
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .panel-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .panel-tabs button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 6px 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .panel-tabs button.active {
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    .list {
+      padding: 12px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .list-item img {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #f1f5f9;
+    }
+
+    .list-item span { flex: 1; font-weight: 700; color: #1f2937; }
+
+    .list-item b { font-weight: 800; }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--blue);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="layout">
+      <div>
+        <div class="card header-card">
+          <div class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 7.5L12 3l8 4.5-2.5 9.5L12 21l-5.5-4z" fill="#ff8a3d"/>
+              <path d="M7 9.5l5 2.5 5-2.5-5 7-5-7z" fill="#0f172a"/>
+            </svg>
+          </div>
+          <div class="title">Will MetaMask launch a token by __ ?</div>
+          <div class="header-actions">
+            <button class="icon-btn" title="Share">↗</button>
+            <button class="icon-btn" title="More">⋯</button>
+          </div>
+        </div>
+
+        <div class="card chart-card" style="margin-top:16px;">
+          <div class="stats">
+            <div class="chance">39% Chance</div>
+            <span class="pill down">▼ -17.4%</span>
+            <div class="stat"><span class="pill-dot"></span> $16.1M 12.5%</div>
+            <div class="stat"><span class="pill-dot" style="background:#ff8a3d"></span> $2.7M 39%</div>
+            <div class="stat" style="margin-left:auto;">$18.85M VOL</div>
+            <div class="stat">2026年2月27日 16:10</div>
+          </div>
+          <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
+          <div class="range-tabs" id="rangeTabs"></div>
+        </div>
+
+        <div class="card promo">
+          <span>Earn points on placing limit orders</span>
+          <button type="button">Learn More</button>
+        </div>
+
+        <div class="card outcomes">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong>OUTCOME</strong>
+            <span class="badge">% CHANCE</span>
+          </div>
+          <div id="outcomeList"></div>
+        </div>
+      </div>
+
+      <aside>
+        <div class="card trade-card">
+          <div class="select" id="marketSelect">
+            <span id="marketSelectLabel">September 30</span>
+            <b>⌄</b>
+          </div>
+          <div class="toggle" id="tradeToggle">
+            <button class="active" data-value="buy">Buy</button>
+            <button data-value="sell">Sell</button>
+          </div>
+          <div class="toggle" id="orderToggle" style="margin-top:-8px;">
+            <button class="active" data-value="market">Market</button>
+            <button data-value="limit">Limit</button>
+          </div>
+          <div class="price-toggle" id="sideToggle">
+            <button class="active" data-side="yes">Yes 22.9¢</button>
+            <button data-side="no">No 79.7¢</button>
+          </div>
+          <div class="amount">
+            <div class="amount-head">
+              <span>Amount</span>
+              <span id="amountValue">$0.0</span>
+            </div>
+            <input type="number" id="amountInput" min="0" value="0" />
+            <div class="quick">
+              <button data-add="1">+$1</button>
+              <button data-add="10">+$10</button>
+              <button data-add="100">+$100</button>
+              <button data-add="500">+$500</button>
+              <button data-add="max">MAX</button>
+            </div>
+          </div>
+          <button class="cta" id="connectBtn">Connect</button>
+          <div class="panel-tabs" id="feedTabs">
+            <button class="active" data-tab="related">Related</button>
+            <button data-tab="trending">Trending</button>
+            <button data-tab="popular">Popular</button>
+          </div>
+          <div class="list" id="feedList"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      range: "all",
+      trade: "buy",
+      order: "market",
+      side: "yes",
+      amount: 0,
+      market: "September 30",
+      outcomes: [
+        { title: "September 30", volume: "$2.7M", chance: 23, yes: 22.9, no: 79.7 },
+        { title: "June 30", volume: "$16.1M", chance: 34, yes: 33.9, no: 84.5 }
+      ]
+    };
+
+    const feedData = {
+      related: [
+        { title: "Will Satoshi Move any Bitcoin in 2026?", chance: "7%" },
+        { title: "Platform B FDV above ____ one day after launch?", chance: "56%" },
+        { title: "What price will XRP hit in February?", chance: "1%" }
+      ],
+      trending: [
+        { title: "Will BTC break $100k before June?", chance: "48%" },
+        { title: "ETH ETF approval by July?", chance: "61%" },
+        { title: "US rate cut by May?", chance: "36%" }
+      ],
+      popular: [
+        { title: "2026 US election: Democratic win?", chance: "52%" },
+        { title: "AI IPO by Q3?", chance: "41%" },
+        { title: "Solana TVL > $20B in 2026?", chance: "29%" }
+      ]
+    };
+
+    const rangeTabs = [
+      { id: "1h", label: "1H" },
+      { id: "6h", label: "6H" },
+      { id: "1d", label: "1D" },
+      { id: "1w", label: "1W" },
+      { id: "1m", label: "1M" },
+      { id: "all", label: "All" }
+    ];
+
+    const rangeContainer = document.getElementById("rangeTabs");
+    rangeTabs.forEach((tab) => {
+      const btn = document.createElement("button");
+      btn.textContent = tab.label;
+      btn.dataset.range = tab.id;
+      if (tab.id === state.range) btn.classList.add("active");
+      btn.addEventListener("click", () => switchRange(tab.id));
+      rangeContainer.appendChild(btn);
+    });
+
+    function seededRandom(seed) {
+      let h = 2166136261;
+      for (let i = 0; i < seed.length; i++) {
+        h ^= seed.charCodeAt(i);
+        h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+      }
+      return function() {
+        h += 0x6d2b79f5;
+        let t = Math.imul(h ^ (h >>> 15), 1 | h);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function makeSeries(range, label, base) {
+      const points = range === "all" ? 28 : range === "1m" ? 18 : range === "1w" ? 10 : range === "1d" ? 12 : 8;
+      const rnd = seededRandom(range + label);
+      const data = [];
+      let value = base;
+      for (let i = 0; i < points; i++) {
+        value += (rnd() - 0.5) * 6;
+        value = Math.min(65, Math.max(8, value));
+        data.push({ x: i, y: Math.round(value * 10) / 10 });
+      }
+      return data;
+    }
+
+    const chartCtx = document.getElementById("priceChart");
+    const chart = new Chart(chartCtx, {
+      type: "line",
+      data: {
+        datasets: []
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y}%`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: "#94a3b8", font: { size: 11 } }
+          },
+          y: {
+            min: 0,
+            max: 70,
+            ticks: {
+              stepSize: 15,
+              color: "#94a3b8",
+              callback: (v) => `${v}%`
+            },
+            grid: { color: "#eef2f7" }
+          }
+        }
+      }
+    });
+
+    function updateChart() {
+      const seriesA = makeSeries(state.range, "September 30", 35);
+      const seriesB = makeSeries(state.range, "June 30", 15);
+
+      chart.data.datasets = [
+        {
+          label: "September 30",
+          data: seriesA,
+          borderColor: "#ff8a3d",
+          backgroundColor: "rgba(255,138,61,0.1)",
+          tension: 0.35,
+          pointRadius: 0
+        },
+        {
+          label: "June 30",
+          data: seriesB,
+          borderColor: "#5b6cff",
+          backgroundColor: "rgba(91,108,255,0.12)",
+          tension: 0.35,
+          pointRadius: 0
+        }
+      ];
+
+      chart.update();
+    }
+
+    function switchRange(range) {
+      state.range = range;
+      document.querySelectorAll("#rangeTabs button").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.range === range);
+      });
+      updateChart();
+    }
+
+    function renderOutcomes() {
+      const container = document.getElementById("outcomeList");
+      container.innerHTML = "";
+      state.outcomes.forEach((o) => {
+        const row = document.createElement("div");
+        row.className = "outcome-row";
+        row.innerHTML = `
+          <div>
+            <div class="outcome-title">${o.title}</div>
+            <div class="outcome-sub">${o.volume}</div>
+          </div>
+          <div class="badge">${o.chance}%</div>
+          <div class="btn-group">
+            <button class="mini-btn yes">Yes ${o.yes}¢</button>
+            <button class="mini-btn no">No ${o.no}¢</button>
+          </div>
+        `;
+
+        row.querySelector(".mini-btn.yes").addEventListener("click", () => selectMarket(o.title, "yes"));
+        row.querySelector(".mini-btn.no").addEventListener("click", () => selectMarket(o.title, "no"));
+
+        container.appendChild(row);
+      });
+    }
+
+    function selectMarket(title, side) {
+      state.market = title;
+      state.side = side;
+      document.getElementById("marketSelectLabel").textContent = title;
+      updateSideButtons();
+    }
+
+    function updateSideButtons() {
+      const yesBtn = document.querySelector("#sideToggle button[data-side='yes']");
+      const noBtn = document.querySelector("#sideToggle button[data-side='no']");
+      const selected = state.outcomes.find((o) => o.title === state.market);
+      yesBtn.textContent = `Yes ${selected.yes}¢`;
+      noBtn.textContent = `No ${selected.no}¢`;
+
+      yesBtn.classList.toggle("active", state.side === "yes");
+      noBtn.classList.toggle("active", state.side === "no");
+    }
+
+    document.getElementById("tradeToggle").addEventListener("click", (e) => {
+      if (e.target.tagName !== "BUTTON") return;
+      state.trade = e.target.dataset.value;
+      document.querySelectorAll("#tradeToggle button").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.value === state.trade);
+      });
+    });
+
+    document.getElementById("orderToggle").addEventListener("click", (e) => {
+      if (e.target.tagName !== "BUTTON") return;
+      state.order = e.target.dataset.value;
+      document.querySelectorAll("#orderToggle button").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.value === state.order);
+      });
+    });
+
+    document.getElementById("sideToggle").addEventListener("click", (e) => {
+      if (e.target.tagName !== "BUTTON") return;
+      state.side = e.target.dataset.side;
+      updateSideButtons();
+    });
+
+    document.getElementById("amountInput").addEventListener("input", (e) => {
+      state.amount = Number(e.target.value) || 0;
+      document.getElementById("amountValue").textContent = `$${state.amount.toFixed(1)}`;
+    });
+
+    document.querySelectorAll(".quick button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const add = btn.dataset.add;
+        if (add === "max") {
+          state.amount = 500;
+        } else {
+          state.amount += Number(add);
+        }
+        document.getElementById("amountInput").value = state.amount;
+        document.getElementById("amountValue").textContent = `$${state.amount.toFixed(1)}`;
+      });
+    });
+
+    document.getElementById("connectBtn").addEventListener("click", () => {
+      alert("Mock: Connect wallet");
+    });
+
+    document.getElementById("feedTabs").addEventListener("click", (e) => {
+      if (e.target.tagName !== "BUTTON") return;
+      const tab = e.target.dataset.tab;
+      document.querySelectorAll("#feedTabs button").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      renderFeed(tab);
+    });
+
+    function renderFeed(tab) {
+      const list = document.getElementById("feedList");
+      list.innerHTML = "";
+      feedData[tab].forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "list-item";
+        row.innerHTML = `
+          <img alt="" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28'><rect width='28' height='28' rx='6' ry='6' fill='%23e2e8f0'/><text x='50%' y='54%' font-size='12' font-family='Arial' text-anchor='middle' fill='%2394a3b8'>M</text></svg>">
+          <span>${item.title}</span>
+          <b>${item.chance}</b>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    renderFeed("related");
+    renderOutcomes();
+    updateChart();
+    updateSideButtons();
+  </script>
+</body>
+</html>

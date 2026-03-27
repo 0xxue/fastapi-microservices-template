@@ -1,0 +1,8 @@
+# Smart Money 微服务依赖
+fastapi>=0.100.0
+uvicorn>=0.22.0
+httpx>=0.24.0
+pydantic>=2.0.0
+
+# 可选: Redis 支持
+# redis>=4.5.0

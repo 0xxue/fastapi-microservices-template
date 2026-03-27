@@ -1,0 +1,215 @@
+version: '3.8'
+
+services:
+  # API Gateway
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/ssl:/etc/nginx/ssl
+    depends_on:
+      - api
+      - market-radar
+      - smart-money
+      - analytics-api
+      - arbitrage-scanner
+    restart: always
+    networks:
+      - predict-network
+
+  # Main API Service
+  api:
+    build: ./backend
+    ports:
+      - "8001:8001"
+    environment:
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - predict-network
+
+  # Microservices
+  market-radar:
+    build: ./services/market-radar
+    ports:
+      - "8010:8010"
+    environment:
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
+    restart: always
+    networks:
+      - predict-network
+
+  smart-money:
+    build: ./services/smart-money
+    ports:
+      - "8011:8011"
+    environment:
+      - REDIS_HOST=redis
+      - MYSQL_HOST=mysql
+    depends_on:
+      - redis
+      - mysql
+    restart: always
+    networks:
+      - predict-network
+
+  analytics-api:
+    build: ./services/analytics-api
+    ports:
+      - "8012:8012"
+    depends_on:
+      - redis
+      - mysql
+    restart: always
+    networks:
+      - predict-network
+
+  arbitrage-scanner:
+    build: ./services/arbitrage-scanner
+    ports:
+      - "8013:8013"
+    depends_on:
+      - redis
+    restart: always
+    networks:
+      - predict-network
+
+  odds-compare:
+    build: ./services/odds-compare
+    ports:
+      - "8014:8014"
+    depends_on:
+      - redis
+    restart: always
+    networks:
+      - predict-network
+
+  sim-trade-router:
+    build: ./services/sim-trade-router
+    ports:
+      - "8015:8015"
+    depends_on:
+      - redis
+      - mysql
+    restart: always
+    networks:
+      - predict-network
+
+  nba:
+    build: ./services/nba
+    ports:
+      - "8016:8016"
+    depends_on:
+      - redis
+    restart: always
+    networks:
+      - predict-network
+
+  # Frontend
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+    restart: always
+    networks:
+      - predict-network
+
+  # Admin Panel
+  admin:
+    build: ./admin
+    ports:
+      - "3001:80"
+    depends_on:
+      - api
+    restart: always
+    networks:
+      - predict-network
+
+  # Infrastructure
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-predict_pass}
+      MYSQL_DATABASE: predict_market
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+    networks:
+      - predict-network
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+    networks:
+      - predict-network
+
+  # Monitoring
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    restart: always
+    networks:
+      - predict-network
+
+  grafana:
+    image: grafana/grafana:latest
+    volumes:
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3002:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+    depends_on:
+      - prometheus
+    restart: always
+    networks:
+      - predict-network
+
+volumes:
+  mysql_data:
+  redis_data:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  predict-network:
+    driver: bridge

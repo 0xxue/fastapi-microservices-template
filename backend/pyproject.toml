@@ -1,0 +1,35 @@
+[project]
+name = "predict-market-aggregator"
+version = "2.0.0"
+description = "Real-time prediction market data aggregation platform with microservices architecture"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "0xxuebao", email = "1549514447abc@gmail.com"}
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+
+[tool.flake8]
+max-line-length = 120
+exclude = [".git", "__pycache__", "migrations"]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["tests/*", "*/migrations/*"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 60

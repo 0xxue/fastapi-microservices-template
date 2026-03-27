@@ -1,0 +1,11 @@
+# Poly520 - Prediction Market Aggregator
+# https://poly520.com
+
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://poly520.com/sitemap.xml
+
+# Crawl-delay (optional, be nice to server)
+Crawl-delay: 1

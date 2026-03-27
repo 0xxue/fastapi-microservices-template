@@ -1,0 +1,60 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Database
+*.sqlite
+*.sqlite3
+*.db
+*.db-shm
+*.db-wal
+
+# Data (runtime generated)
+backend/data/
+services/**/data/
+**/data/*.json
+**/data/*.db
+
+# Logs
+log/
+*.log
+
+# Build
+dist/
+build/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+.claude/
+
+# Cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary / Backup
+*.tmp
+*.bak
+*.backup
+*_backup_*
+frontend/preview/
+smart-money-finder/
+
+# Private docs
+backend/deploy_*.md
+backend/migrate_*.py
+backend/batch_*.py
